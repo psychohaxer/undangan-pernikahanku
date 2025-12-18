@@ -20,6 +20,10 @@
                 box-sizing: border-box;
             }
 
+            .float-in-text{
+                
+            }
+
             .wedding-container {
                 width: 100%;
                 min-height: 100%;
@@ -204,6 +208,42 @@
                 color: #333;
                 margin: 8px 0;
                 font-weight: 500;
+            }
+
+            /* Float-in text entrance */
+            .float-in {
+                opacity: 0;
+                transform: translateY(12px) scale(0.995);
+                animation-name: floatIn;
+                animation-duration: 700ms;
+                animation-timing-function: cubic-bezier(.2,.8,.2,1);
+                animation-fill-mode: forwards;
+            }
+
+            @keyframes floatIn {
+                0% {
+                    opacity: 0;
+                    transform: translateY(12px) scale(0.995);
+                }
+                100% {
+                    opacity: 1;
+                    transform: translateY(0) scale(1);
+                }
+            }
+
+            /* Small delay utilities for staggering text */
+            .float-in.delay-1 { animation-delay: 0.08s; }
+            .float-in.delay-2 { animation-delay: 0.16s; }
+            .float-in.delay-3 { animation-delay: 0.24s; }
+            .float-in.delay-4 { animation-delay: 0.32s; }
+
+            /* Respect reduced motion preference */
+            @media (prefers-reduced-motion: reduce) {
+                .float-in {
+                    animation: none !important;
+                    opacity: 1 !important;
+                    transform: none !important;
+                }
             }
 
             .venue-section {
@@ -863,6 +903,33 @@
             setInterval(() => {
                 moveCarousel(1);
             }, 5000);
+        </script>
+        <script>
+            // Apply .float-in to standalone text and card elements with staggered delays
+            (function() {
+                const selectors = [
+                    '.content-wrapper h1', '.content-wrapper h2', '.content-wrapper h3', '.content-wrapper h4',
+                    '.content-wrapper p', '.section-title', '.opening-message', '.parents-info', '.parents-address',
+                    '.event-card', '.account-info', '.venue-section', '.gift-section .gift-message', '.footer-message'
+                ];
+
+                const nodes = [];
+                selectors.forEach(sel => {
+                    document.querySelectorAll(sel).forEach(el => nodes.push(el));
+                });
+
+                // Deduplicate while preserving order
+                const unique = Array.from(new Set(nodes));
+
+                // Small timeout to allow CSS to load
+                setTimeout(() => {
+                    unique.forEach((el, i) => {
+                        // Treat card content as single entity by adding to the card container (already selected)
+                        el.classList.add('float-in');
+                        el.classList.add('delay-' + ((i % 4) + 1));
+                    });
+                }, 60);
+            })();
         </script>
     </body>
 </html>
