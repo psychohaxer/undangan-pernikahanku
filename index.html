@@ -2,7 +2,7 @@
 <html lang="id">
     <head>
         <meta charset="UTF-8" />
-        <meta name="viewport" content="width=1024" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" rel="stylesheet" />
@@ -664,8 +664,8 @@
                         </div>
                     </div>
                     <!-- Google Maps -->
-                    <div style="margin: 30px 0; border-radius: 12px; overflow: hidden; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); border: solid 4px #000000">
-                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3961.475870434491!2d110.8408858!3d-6.9047222!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e70c50a461b6e6d%3A0xd56b82ef46757ff8!2sSelera%20Kita%20Go!5e0!3m2!1sen!2sid!4v1234567890!5m2!1sen!2sid" width="100%" height="400" style="border: 0; display: block" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        <div style="margin: 30px 0; border-radius: 12px; overflow: hidden; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); border: solid 4px #000000">
+                        <iframe title="Lokasi Pernikahan" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3961.475870434491!2d110.8408858!3d-6.9047222!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e70c50a461b6e6d%3A0xd56b82ef46757ff8!2sSelera%20Kita%20Go!5e0!3m2!1sen!2sid!4v1234567890!5m2!1sen!2sid" width="100%" height="400" style="border: 0; display: block" allowfullscreen></iframe>
                     </div>
                     <div style="text-align: center; margin: 20px 0">
                         <button class="map-button" onclick="openMap()">Buka di Google Maps</button>
@@ -905,7 +905,7 @@
             }, 5000);
         </script>
         <script>
-            // Apply .float-in to standalone text and card elements with staggered delays
+            // Reveal .float-in when element first becomes visible using IntersectionObserver
             (function() {
                 const selectors = [
                     '.content-wrapper h1', '.content-wrapper h2', '.content-wrapper h3', '.content-wrapper h4',
@@ -921,14 +921,30 @@
                 // Deduplicate while preserving order
                 const unique = Array.from(new Set(nodes));
 
-                // Small timeout to allow CSS to load
-                setTimeout(() => {
-                    unique.forEach((el, i) => {
-                        // Treat card content as single entity by adding to the card container (already selected)
+                function revealElement(el, i) {
+                    if (!el.classList.contains('float-in')) {
                         el.classList.add('float-in');
                         el.classList.add('delay-' + ((i % 4) + 1));
-                    });
-                }, 60);
+                    }
+                }
+
+                if ('IntersectionObserver' in window) {
+                    const io = new IntersectionObserver((entries, observer) => {
+                        entries.forEach(entry => {
+                            if (entry.isIntersecting) {
+                                const el = entry.target;
+                                const i = unique.indexOf(el);
+                                revealElement(el, i === -1 ? 0 : i);
+                                observer.unobserve(el);
+                            }
+                        });
+                    }, { root: null, rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
+
+                    unique.forEach(el => io.observe(el));
+                } else {
+                    // Fallback for older browsers: reveal on load with small stagger
+                    unique.forEach((el, i) => setTimeout(() => revealElement(el, i), 60 * i));
+                }
             })();
         </script>
     </body>
